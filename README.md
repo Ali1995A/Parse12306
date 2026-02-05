@@ -6,6 +6,47 @@
 * 语言：C#
 * 其他Library：Json.NET
 
+## 2026 更新（可用的新抓取方式）
+原项目的 Step3 使用的 `train_list.js` 已不再提供“最近 60 天全量车次”，因此按原步骤跑会拿到过期数据。
+
+本仓库新增了一个无需 VS 的脚本：`tools/parse12306.py`，基于当前 12306 页面实际使用的接口：
+- 车站列表：`/otn/resources/js/framework/station_name.js`
+- 余票/车次查询：`/otn/leftTicket/queryG`（通过访问 `/otn/leftTicket/init` 获取）
+- 时刻表：`/otn/czxx/queryByTrainNo`
+
+脚本带本地缓存、限速与 SQLite 落库，支持“尽可能全量”的按城市代表站两两组合抓取（耗时长、强依赖网络与站点策略，请务必控制频率）。
+
+### 快速开始
+环境：Python 3.10+（已验证 3.12）
+
+1) 下载/解析车站列表
+```bash
+python tools/parse12306.py stations --out output/stations.tsv
+```
+
+2) 查询某一天某区间（例：北京->上海，2026-02-05）
+```bash
+python tools/parse12306.py query --date 2026-02-05 --from BJP --to SHH --out output/query_BJP_SHH_2026-02-05.json
+```
+
+3) “尽可能全量”抓取（默认抓 200 个城市对、最多 2000 个 unique train_no、拉取 500 个时刻表）
+```bash
+python tools/parse12306.py crawl --date 2026-02-05
+```
+建议指定一些大城市作为优先种子，提高命中率：
+```bash
+python tools/parse12306.py crawl --date 2026-02-05 --seed-city 北京 --seed-city 上海 --seed-city 广州
+```
+
+数据默认落在：`output/parse12306.sqlite`，并会写出部分原始 JSON 到 `output/<date>/timetables/`。
+
+## 网页化（Vercel）
+如果你想做成网页并部署在 Vercel，建议采用 **VPS 跑后端 API + Vercel 跑前端** 的方式：
+- VPS：`server/app.py`（FastAPI）负责请求 12306、缓存、SQLite 落库
+- Vercel：`web/`（Next.js）负责查询界面与导出；通过 Vercel 的 server-side proxy 转发到 VPS（不在浏览器暴露 API Key）
+
+部署步骤见：`DEPLOY.md`
+
 ## 概述
 最近着手做全国高铁的App。  
 计划绘制一张全国高铁车站的线路图，可以直接在图上点选，提供多种换乘和搜索方式等等。  

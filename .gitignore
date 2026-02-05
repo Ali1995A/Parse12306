@@ -1,0 +1,26 @@
+# Local data / outputs
+output/**
+!output/.gitkeep
+
+# Temp files created during manual tests
+_cookies*.txt
+_leftTicket_init.html
+_queryLeftTicket_*.js
+_station_name.js
+_train_list.js
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/.vercel/
+web/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
